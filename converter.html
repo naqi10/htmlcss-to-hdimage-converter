@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTML to 4K Image Converter</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0a0a0a;
+    color: #fff;
+    min-height: 100vh;
+  }
+
+  .header {
+    text-align: center;
+    padding: 40px 20px 28px;
+  }
+
+  .header h1 {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #60a5fa, #a78bfa, #f472b6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  .header p {
+    font-size: 15px;
+    color: #888;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+  }
+
+  /* Code Editor */
+  .editor-box {
+    background: #111;
+    border: 1px solid #222;
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .editor-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-bottom: 1px solid #1a1a1a;
+    background: #0d0d0d;
+  }
+
+  .editor-label .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f97316;
+  }
+
+  textarea {
+    width: 100%;
+    height: 380px;
+    background: #111;
+    color: #d4d4d4;
+    border: none;
+    padding: 16px;
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    resize: vertical;
+    outline: none;
+    tab-size: 2;
+  }
+
+  textarea::placeholder { color: #333; }
+
+  /* Controls */
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .control-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .control-item label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  .control-select {
+    background: #111;
+    color: #ccc;
+    border: 1px solid #333;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .control-select:focus { border-color: #60a5fa; }
+
+  .format-btns { display: flex; gap: 4px; }
+
+  .fmt-btn {
+    padding: 8px 16px;
+    border: 1px solid #333;
+    border-radius: 8px;
+    background: #111;
+    color: #888;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .fmt-btn:hover { border-color: #555; color: #ccc; }
+
+  .fmt-btn.active {
+    border-color: #60a5fa;
+    color: #fff;
+    background: #0d1520;
+  }
+
+  .quality-wrap {
+    display: none;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .quality-wrap.active { display: flex; }
+
+  .quality-wrap input[type="range"] {
+    width: 100px;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 5px;
+    background: #333;
+    border-radius: 3px;
+    outline: none;
+  }
+
+  .quality-wrap input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #a78bfa;
+    cursor: pointer;
+  }
+
+  .quality-val {
+    font-size: 13px;
+    font-weight: 700;
+    color: #a78bfa;
+    min-width: 32px;
+  }
+
+  .output-info {
+    font-size: 12px;
+    color: #555;
+    margin-left: auto;
+  }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .preview-btn, .convert-btn {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .preview-btn {
+    background: #1a1a2e;
+    color: #60a5fa;
+    border: 1px solid #1e3a5f;
+  }
+
+  .preview-btn:hover { background: #1e2540; }
+
+  .convert-btn {
+    background: linear-gradient(135deg, #60a5fa, #a78bfa);
+    color: #fff;
+  }
+
+  .convert-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 24px rgba(96, 165, 250, 0.25);
+  }
+
+  .convert-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* Preview */
+  .preview-area {
+    display: none;
+    background: #111;
+    border: 1px solid #222;
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .preview-area.active { display: block; }
+
+  .preview-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px;
+    background: #0d0d0d;
+    border-bottom: 1px solid #1a1a1a;
+  }
+
+  .circ { width: 10px; height: 10px; border-radius: 50%; }
+  .circ-r { background: #ef4444; }
+  .circ-y { background: #eab308; }
+  .circ-g { background: #22c55e; }
+
+  .preview-bar span {
+    margin-left: 8px;
+    font-size: 12px;
+    color: #555;
+  }
+
+  .preview-frame-wrap {
+    background: repeating-conic-gradient(#151515 0% 25%, #111 0% 50%) 0 0 / 16px 16px;
+    padding: 16px;
+    display: flex;
+    justify-content: center;
+    overflow: auto;
+    max-height: 550px;
+  }
+
+  .preview-frame-wrap iframe {
+    background: #fff;
+    border: none;
+    border-radius: 4px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  /* Status */
+  .status-msg {
+    display: none;
+    text-align: center;
+    padding: 16px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #a78bfa;
+    margin-bottom: 16px;
+  }
+
+  .status-msg.active { display: block; }
+
+  .spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #333;
+    border-top-color: #a78bfa;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Result */
+  .result-section {
+    display: none;
+    background: #111;
+    border-radius: 14px;
+    border: 1px solid #1a3a1a;
+    padding: 24px;
+    text-align: center;
+  }
+
+  .result-section.active { display: block; }
+
+  .check-icon {
+    width: 52px;
+    height: 52px;
+    background: #0d200d;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 14px;
+  }
+
+  .check-icon svg {
+    width: 26px;
+    height: 26px;
+    stroke: #4ade80;
+    fill: none;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .result-section h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #4ade80;
+    margin-bottom: 4px;
+  }
+
+  .result-section p {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 14px;
+  }
+
+  .result-chips {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+
+  .r-chip {
+    background: #1a1a1a;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #aaa;
+    font-weight: 500;
+  }
+
+  .r-chip span { color: #fff; font-weight: 600; }
+
+  .download-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 32px;
+    border: none;
+    border-radius: 10px;
+    background: #4ade80;
+    color: #000;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+
+  .download-btn:hover { background: #22c55e; transform: translateY(-1px); }
+
+  .download-btn svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Hidden render area */
+  #renderZone {
+    position: fixed;
+    left: -99999px;
+    top: 0;
+    z-index: -1;
+    overflow: hidden;
+  }
+
+  @media (max-width: 600px) {
+    .header h1 { font-size: 26px; }
+    .controls-row { flex-direction: column; align-items: flex-start; }
+    .output-info { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>HTML to 4K Image Converter</h1>
+  <p>Paste your full HTML code (with styles, Google Fonts, SVGs - everything). Download as 4K HD image.</p>
+</div>
+
+<div class="container">
+
+  <!-- Single Code Box -->
+  <div class="editor-box">
+    <div class="editor-label"><span class="dot"></span> Paste Your Complete HTML Code</div>
+    <textarea id="codeInput" spellcheck="false" placeholder="Paste your full HTML here (including <!DOCTYPE>, <style>, Google Fonts, SVGs - everything works)..."></textarea>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls-row">
+    <div class="control-item">
+      <label>Format</label>
+      <div class="format-btns">
+        <button class="fmt-btn active" data-fmt="png">PNG</button>
+        <button class="fmt-btn" data-fmt="jpeg">JPG</button>
+      </div>
+    </div>
+
+    <div class="control-item">
+      <label>Scale</label>
+      <select class="control-select" id="scaleSelect">
+        <option value="1">1x</option>
+        <option value="2" selected>2x (HD)</option>
+        <option value="3">3x (Ultra HD)</option>
+        <option value="4">4x (4K Max)</option>
+      </select>
+    </div>
+
+    <div class="quality-wrap" id="qualityWrap">
+      <label style="font-size:12px;font-weight:600;color:#666;text-transform:uppercase;letter-spacing:0.05em;">Quality</label>
+      <input type="range" id="qualitySlider" min="10" max="100" value="95">
+      <span class="quality-val" id="qualityVal">95%</span>
+    </div>
+
+    <div class="output-info" id="outputInfo"></div>
+  </div>
+
+  <!-- Buttons -->
+  <div class="btn-row">
+    <button class="preview-btn" id="previewBtn">Preview</button>
+    <button class="convert-btn" id="convertBtn">Convert to Image</button>
+  </div>
+
+  <!-- Status -->
+  <div class="status-msg" id="statusMsg">
+    <span class="spinner"></span> Rendering image... Loading fonts and styles...
+  </div>
+
+  <!-- Preview -->
+  <div class="preview-area" id="previewArea">
+    <div class="preview-bar">
+      <span class="circ circ-r"></span>
+      <span class="circ circ-y"></span>
+      <span class="circ circ-g"></span>
+      <span>Live Preview</span>
+    </div>
+    <div class="preview-frame-wrap">
+      <iframe id="previewFrame" width="1080" height="1080"></iframe>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="result-section" id="resultSection">
+    <div class="check-icon">
+      <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <h3>Image Ready!</h3>
+    <p id="resultText"></p>
+    <div class="result-chips" id="resultChips"></div>
+    <a id="downloadLink" href="#" download>
+      <button class="download-btn">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download Image
+      </button>
+    </a>
+  </div>
+
+</div>
+
+<!-- Hidden render zone for html2canvas -->
+<div id="renderZone"></div>
+
+<script>
+  const codeInput = document.getElementById('codeInput');
+  const scaleSelect = document.getElementById('scaleSelect');
+  const qualityWrap = document.getElementById('qualityWrap');
+  const qualitySlider = document.getElementById('qualitySlider');
+  const qualityVal = document.getElementById('qualityVal');
+  const outputInfo = document.getElementById('outputInfo');
+  const previewBtn = document.getElementById('previewBtn');
+  const convertBtn = document.getElementById('convertBtn');
+  const previewArea = document.getElementById('previewArea');
+  const previewFrame = document.getElementById('previewFrame');
+  const statusMsg = document.getElementById('statusMsg');
+  const resultSection = document.getElementById('resultSection');
+  const resultText = document.getElementById('resultText');
+  const resultChips = document.getElementById('resultChips');
+  const downloadLink = document.getElementById('downloadLink');
+  const renderZone = document.getElementById('renderZone');
+
+  let selectedFormat = 'png';
+
+  // Format buttons
+  document.querySelectorAll('.fmt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.fmt-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedFormat = btn.dataset.fmt;
+      qualityWrap.classList.toggle('active', selectedFormat === 'jpeg');
+    });
+  });
+
+  qualitySlider.addEventListener('input', () => {
+    qualityVal.textContent = qualitySlider.value + '%';
+  });
+
+  // Preview
+  previewBtn.addEventListener('click', () => {
+    if (!codeInput.value.trim()) return;
+    previewArea.classList.add('active');
+    const doc = previewFrame.contentDocument;
+    doc.open();
+    doc.write(codeInput.value);
+    doc.close();
+
+    // Auto-detect size from the content
+    setTimeout(() => {
+      try {
+        const body = previewFrame.contentDocument.body;
+        const w = body.scrollWidth || 1080;
+        const h = body.scrollHeight || 1080;
+        previewFrame.width = Math.min(w, 1200);
+        previewFrame.height = Math.min(h, 1200);
+      } catch(e) {}
+    }, 500);
+  });
+
+  // Convert using html2canvas
+  convertBtn.addEventListener('click', async () => {
+    if (!codeInput.value.trim()) return;
+
+    convertBtn.disabled = true;
+    convertBtn.textContent = 'Converting...';
+    statusMsg.classList.add('active');
+    resultSection.classList.remove('active');
+
+    const scale = parseInt(scaleSelect.value);
+    const code = codeInput.value;
+
+    // Parse the HTML to extract body dimensions from CSS
+    let renderWidth = 1080;
+    let renderHeight = 1080;
+
+    // Try to detect width/height from the code
+    const widthMatch = code.match(/width:\s*(\d+)px/);
+    const heightMatch = code.match(/height:\s*(\d+)px/);
+    if (widthMatch) renderWidth = parseInt(widthMatch[1]);
+    if (heightMatch) renderHeight = parseInt(heightMatch[1]);
+
+    // Create a hidden iframe to render the HTML with proper styles & fonts
+    const iframe = document.createElement('iframe');
+    iframe.style.cssText = `position:fixed; left:-99999px; top:0; width:${renderWidth}px; height:${renderHeight}px; border:none; opacity:0;`;
+    document.body.appendChild(iframe);
+
+    const iDoc = iframe.contentDocument;
+    iDoc.open();
+    iDoc.write(code);
+    iDoc.close();
+
+    // Wait for fonts & resources to load
+    await new Promise(resolve => {
+      iframe.onload = resolve;
+      setTimeout(resolve, 2000); // fallback
+    });
+
+    // Extra wait for Google Fonts to render
+    await new Promise(r => setTimeout(r, 2500));
+
+    try {
+      const body = iDoc.body;
+      const target = body.firstElementChild || body;
+
+      // Detect actual rendered size
+      const actualW = Math.max(body.scrollWidth, renderWidth);
+      const actualH = Math.max(body.scrollHeight, renderHeight);
+      iframe.style.width = actualW + 'px';
+      iframe.style.height = actualH + 'px';
+
+      // Use html2canvas on the iframe's document
+      const canvas = await html2canvas(iDoc.documentElement, {
+        scale: scale,
+        width: actualW,
+        height: actualH,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: null,
+        logging: false,
+        windowWidth: actualW,
+        windowHeight: actualH,
+      });
+
+      const mime = selectedFormat === 'jpeg' ? 'image/jpeg' : 'image/png';
+      const qual = selectedFormat === 'jpeg' ? qualitySlider.value / 100 : undefined;
+      const dataUrl = canvas.toDataURL(mime, qual);
+
+      // Calculate size
+      const base64Len = dataUrl.split(',')[1].length;
+      const bytes = Math.round(base64Len * 3 / 4);
+      const sizeStr = bytes > 1048576
+        ? (bytes / (1024 * 1024)).toFixed(2) + ' MB'
+        : (bytes / 1024).toFixed(1) + ' KB';
+
+      const ext = selectedFormat === 'jpeg' ? 'jpg' : 'png';
+      const fw = canvas.width;
+      const fh = canvas.height;
+
+      outputInfo.textContent = `Output: ${fw} x ${fh}`;
+      resultText.textContent = `${fw} x ${fh} ${ext.toUpperCase()} image generated`;
+      resultChips.innerHTML = `
+        <div class="r-chip">Format: <span>${ext.toUpperCase()}</span></div>
+        <div class="r-chip">Resolution: <span>${fw} x ${fh}</span></div>
+        <div class="r-chip">Size: <span>${sizeStr}</span></div>
+        <div class="r-chip">Scale: <span>${scale}x</span></div>
+      `;
+
+      downloadLink.href = dataUrl;
+      downloadLink.download = `html-to-image-${fw}x${fh}.${ext}`;
+      resultSection.classList.add('active');
+      resultSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    } catch (err) {
+      alert('Conversion failed: ' + err.message);
+    }
+
+    document.body.removeChild(iframe);
+    statusMsg.classList.remove('active');
+    convertBtn.disabled = false;
+    convertBtn.textContent = 'Convert to Image';
+  });
+</script>
+
+</body>
+</html>

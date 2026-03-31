@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 1080px;
+    height: 1080px;
+    overflow: hidden;
+    background: #f7f7f3;
+    font-family: 'DM Sans', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .canvas {
+    width: 1080px;
+    height: 1080px;
+    background: #f7f7f3;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Subtle background texture dots */
+  .canvas::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, #d4d4c8 1px, transparent 1px);
+    background-size: 28px 28px;
+    opacity: 0.45;
+  }
+
+  /* Green accent blob top-right */
+  .blob-tr {
+    position: absolute;
+    top: -60px;
+    right: -60px;
+    width: 280px;
+    height: 280px;
+    background: #22c55e;
+    border-radius: 50%;
+    opacity: 0.12;
+  }
+
+  /* Green accent blob bottom-left */
+  .blob-bl {
+    position: absolute;
+    bottom: -80px;
+    left: -80px;
+    width: 320px;
+    height: 320px;
+    background: #16a34a;
+    border-radius: 50%;
+    opacity: 0.10;
+  }
+
+  /* Main layout */
+  .layout {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 64px 60px 60px 72px;
+    gap: 48px;
+    z-index: 2;
+  }
+
+  /* Left: Text content */
+  .left {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .tag {
+    display: inline-block;
+    background: #22c55e;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 6px 18px;
+    border-radius: 4px;
+    margin-bottom: 22px;
+    width: fit-content;
+    text-transform: uppercase;
+  }
+
+  .headline {
+    font-family: 'Syne', sans-serif;
+    font-size: 74px;
+    font-weight: 800;
+    color: #111111;
+    line-height: 1.0;
+    margin-bottom: 28px;
+    letter-spacing: -0.02em;
+  }
+
+  .headline .green { color: #16a34a; }
+
+  .sub {
+    font-size: 22px;
+    color: #444;
+    font-weight: 500;
+    margin-bottom: 32px;
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+  }
+
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 36px;
+  }
+
+  .pill {
+    background: #fff;
+    border: 1.5px solid #d1d5db;
+    border-radius: 100px;
+    padding: 8px 20px;
+    font-size: 18px;
+    font-weight: 500;
+    color: #222;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .pill .dot {
+    width: 8px;
+    height: 8px;
+    background: #22c55e;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .price-row {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 36px;
+  }
+
+  .price-box {
+    background: #111;
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: 40px;
+    font-weight: 800;
+    padding: 12px 28px;
+    border-radius: 8px;
+    letter-spacing: -0.01em;
+  }
+
+  .price-box span { color: #4ade80; }
+
+  .price-note {
+    font-size: 19px;
+    color: #555;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  /* WhatsApp CTA */
+  .cta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #22c55e;
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    padding: 18px 36px;
+    border-radius: 10px;
+    width: fit-content;
+    letter-spacing: 0.01em;
+    box-shadow: 4px 4px 0px #15803d;
+  }
+
+  .wa-icon {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+
+  /* Right: Resume mockup */
+  .right {
+    width: 310px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .resume-wrap {
+    position: relative;
+  }
+
+  /* Shadow paper behind */
+  .shadow-paper {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 268px;
+    height: 380px;
+    background: #d1fae5;
+    border-radius: 8px;
+    z-index: 0;
+  }
+
+  .resume-card {
+    position: relative;
+    z-index: 1;
+    width: 268px;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.13);
+    border: 1px solid #e5e7eb;
+    transform: rotate(1.5deg);
+  }
+
+  .resume-header {
+    background: #16a34a;
+    padding: 18px 20px 14px;
+  }
+
+  .resume-avatar {
+    width: 44px;
+    height: 44px;
+    background: #fff;
+    border-radius: 50%;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .resume-avatar svg { width: 32px; height: 32px; }
+
+  .resume-name-line {
+    height: 11px;
+    background: #fff;
+    border-radius: 4px;
+    width: 110px;
+    margin-bottom: 7px;
+    opacity: 0.95;
+  }
+
+  .resume-role-line {
+    height: 8px;
+    background: #4ade80;
+    border-radius: 4px;
+    width: 80px;
+    opacity: 0.85;
+  }
+
+  .resume-body {
+    padding: 16px 18px;
+  }
+
+  .section-label {
+    font-size: 7px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    color: #16a34a;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+
+  .line-group { margin-bottom: 14px; }
+
+  .line {
+    height: 7px;
+    background: #e5e7eb;
+    border-radius: 3px;
+    margin-bottom: 5px;
+  }
+
+  .line.w100 { width: 100%; }
+  .line.w80  { width: 80%; }
+  .line.w65  { width: 65%; }
+  .line.w90  { width: 90%; }
+  .line.w55  { width: 55%; }
+  .line.w75  { width: 75%; }
+
+  .skill-row {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .skill-chip {
+    height: 14px;
+    border-radius: 3px;
+    background: #dcfce7;
+  }
+
+  .divider {
+    height: 1px;
+    background: #f0f0f0;
+    margin: 10px 0;
+  }
+
+  /* ATS badge on card */
+  .ats-badge {
+    position: absolute;
+    top: -14px;
+    right: -14px;
+    background: #111;
+    color: #4ade80;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 4px;
+    letter-spacing: 0.05em;
+    transform: rotate(-3deg);
+    z-index: 3;
+    box-shadow: 2px 2px 0 #333;
+  }
+
+  /* Timing badge */
+  .time-badge {
+    position: absolute;
+    bottom: -16px;
+    left: -18px;
+    background: #fff;
+    border: 2px solid #22c55e;
+    color: #15803d;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 6px;
+    transform: rotate(-2deg);
+    z-index: 3;
+    box-shadow: 2px 2px 0 #22c55e;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="blob-tr"></div>
+  <div class="blob-bl"></div>
+
+  <div class="layout">
+    <!-- LEFT CONTENT -->
+    <div class="left">
+      <div class="tag">🇵🇰 For Pakistan Job Seekers</div>
+
+      <div class="headline">
+        Get Your<br>
+        <span class="green">Professional</span><br>
+        Resume Ready
+      </div>
+
+      <div class="sub">
+        ATS Friendly &nbsp;·&nbsp; Clean Design &nbsp;·&nbsp; Any Field
+      </div>
+
+      <div class="pills">
+        <div class="pill"><span class="dot"></span> Students</div>
+        <div class="pill"><span class="dot"></span> Fresh Grads</div>
+        <div class="pill"><span class="dot"></span> Engineers</div>
+        <div class="pill"><span class="dot"></span> Doctors</div>
+        <div class="pill"><span class="dot"></span> Teachers</div>
+        <div class="pill"><span class="dot"></span> Freelancers</div>
+      </div>
+
+      <div class="price-row">
+        <div class="price-box">Rs <span>350</span></div>
+        <div class="price-note">Starting price<br>Fast delivery ⚡</div>
+      </div>
+
+      <div class="cta">
+        <!-- WhatsApp SVG icon -->
+        <svg class="wa-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="24" cy="24" r="24" fill="#fff" fill-opacity="0.2"/>
+          <path d="M24 8C15.163 8 8 15.163 8 24c0 2.837.743 5.5 2.04 7.82L8 40l8.42-2.006A15.938 15.938 0 0024 40c8.837 0 16-7.163 16-16S32.837 8 24 8z" fill="#fff"/>
+          <path d="M33.47 28.48c-.46-.23-2.72-1.34-3.14-1.49-.42-.16-.73-.23-1.03.23-.3.46-1.17 1.49-1.43 1.8-.26.3-.53.34-.98.11-.46-.23-1.93-.71-3.68-2.27-1.36-1.21-2.28-2.7-2.55-3.16-.26-.46-.03-.7.2-.93.2-.2.46-.53.69-.8.23-.26.3-.46.46-.76.15-.3.08-.57-.04-.8-.12-.23-1.03-2.49-1.41-3.41-.37-.9-.75-.77-1.03-.78-.26-.01-.57-.01-.87-.01-.3 0-.8.11-1.22.57-.42.46-1.6 1.57-1.6 3.82 0 2.25 1.64 4.42 1.87 4.73.23.3 3.22 4.92 7.8 6.9 1.09.47 1.94.75 2.6.96.97.31 1.86.27 2.56.16.78-.12 2.72-1.11 3.1-2.18.38-1.07.38-1.99.27-2.18-.12-.19-.42-.3-.88-.53z" fill="#22c55e"/>
+        </svg>
+        WhatsApp Now →
+      </div>
+    </div>
+
+    <!-- RIGHT: Resume Mockup -->
+    <div class="right">
+      <div class="resume-wrap">
+        <div class="shadow-paper"></div>
+        <div class="ats-badge">✓ ATS READY</div>
+        <div class="resume-card">
+          <div class="resume-header">
+            <div class="resume-avatar">
+              <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="16" cy="12" r="6" fill="#16a34a"/>
+                <path d="M4 28c0-6.627 5.373-12 12-12s12 5.373 12 12" stroke="#16a34a" stroke-width="2" fill="none"/>
+              </svg>
+            </div>
+            <div class="resume-name-line"></div>
+            <div class="resume-role-line"></div>
+          </div>
+          <div class="resume-body">
+            <div class="section-label">Experience</div>
+            <div class="line-group">
+              <div class="line w100"></div>
+              <div class="line w80"></div>
+              <div class="line w65"></div>
+            </div>
+            <div class="divider"></div>
+            <div class="section-label">Education</div>
+            <div class="line-group">
+              <div class="line w90"></div>
+              <div class="line w55"></div>
+            </div>
+            <div class="divider"></div>
+            <div class="section-label">Skills</div>
+            <div class="skill-row">
+              <div class="skill-chip" style="width:46px"></div>
+              <div class="skill-chip" style="width:60px"></div>
+              <div class="skill-chip" style="width:38px"></div>
+              <div class="skill-chip" style="width:52px"></div>
+            </div>
+            <div class="divider"></div>
+            <div class="section-label">Summary</div>
+            <div class="line-group">
+              <div class="line w100"></div>
+              <div class="line w90"></div>
+              <div class="line w75"></div>
+            </div>
+          </div>
+        </div>
+        <div class="time-badge">⚡ Ready in 30–60 mins</div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
